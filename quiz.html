@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#150a24">
+<title>Quiz di Capodanno 🧠</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<style>
+  :root {
+    --bg: #150a24;
+    --card: #221038;
+    --card2: #2d1549;
+    --violet: #c18bff;
+    --gold: #f5c542;
+    --pink: #ff5fb8;
+    --green: #3ddc84;
+    --red: #ff5b6e;
+    --text: #f7eeff;
+    --muted: #bda8d6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #3d1766 0%, var(--bg) 60%) fixed;
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  header { text-align: center; padding: calc(1.2rem + env(safe-area-inset-top)) 1rem .5rem; }
+  header a { color: var(--muted); text-decoration: none; font-size: .9rem; }
+  header a:hover { color: var(--violet); }
+  header h1 {
+    margin-top: .4rem;
+    font-size: clamp(1.9rem, 8vw, 3rem); line-height: 1.15;
+  }
+  header h1 .grad {
+    background: linear-gradient(90deg, var(--violet), var(--pink));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  main {
+    max-width: 640px; margin: 0 auto;
+    padding: 1rem max(1rem, env(safe-area-inset-right)) calc(3rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  }
+  .card { background: var(--card); border: 1px solid #3e2163; border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; }
+  .card h2 { color: var(--violet); margin-bottom: .6rem; font-size: 1.3rem; }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+  .big { font-size: 2.6rem; font-weight: 900; color: var(--gold); }
+  .error { color: var(--red); min-height: 1.4em; margin-top: .5rem; font-size: .95rem; }
+  .btn {
+    display: inline-block; border: 0; cursor: pointer; font: inherit;
+    background: linear-gradient(90deg, var(--violet), var(--pink));
+    color: #111; font-weight: bold; text-decoration: none;
+    padding: .8rem 1.4rem; border-radius: 999px; margin-top: 1rem;
+  }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--muted); border: 1px solid #3e2163; }
+  .btn.wide { display: block; width: 100%; text-align: center; }
+  input[type=text] {
+    width: 100%; font: inherit; font-size: 1.1rem; color: var(--text);
+    background: var(--card2); border: 1px solid #4a2775; border-radius: 10px; padding: .8rem 1rem;
+  }
+  input[type=text]:focus { outline: 2px solid var(--violet); }
+  ul.players { list-style: none; display: flex; flex-direction: column; gap: .4rem; margin-top: .8rem; }
+  ul.players li { background: var(--card2); border-radius: 10px; padding: .55rem .9rem; display: flex; justify-content: space-between; gap: .6rem; }
+  ul.players li.me { outline: 1px solid var(--violet); }
+  ul.players li.off { opacity: .45; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+  .chip { background: var(--card2); border-radius: 999px; padding: .2rem .7rem; font-size: .9rem; }
+  .chip.done { background: #1f5a3b; }
+  .qhead { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .95rem; }
+  .qhead .timer { color: var(--gold); font-weight: bold; font-variant-numeric: tabular-nums; }
+  .question { font-size: clamp(1.2rem, 5vw, 1.5rem); font-weight: 700; margin: .8rem 0 1rem; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .opt {
+    position: relative; font: inherit; font-weight: 700; color: #fff; text-align: left; cursor: pointer;
+    border: 3px solid transparent; border-radius: 12px; padding: .9rem .9rem .9rem 2.6rem; min-height: 4.2rem;
+    transition: transform .1s, opacity .2s;
+  }
+  .opt::before { content: attr(data-l); position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); font-size: 1.2rem; opacity: .8; }
+  .opt:nth-child(4n+1) { background: #c9203a; }
+  .opt:nth-child(4n+2) { background: #1368ce; }
+  .opt:nth-child(4n+3) { background: #c48a00; }
+  .opt:nth-child(4n+4) { background: #26890c; }
+  .opt:active:not(:disabled) { transform: scale(.97); }
+  .opt.sel { border-color: #fff; box-shadow: 0 0 0 3px var(--pink); }
+  .opt:disabled { cursor: default; }
+  .opt.dim { opacity: .35; }
+  .opt.right { border-color: var(--green); box-shadow: 0 0 0 3px var(--green); opacity: 1; }
+  .opt .count { float: right; font-size: .9rem; opacity: .9; }
+  .result { font-size: 1.4rem; font-weight: 800; margin: 1rem 0 .3rem; }
+  .result.good { color: var(--green); }
+  .result.bad { color: var(--red); }
+  table.board { width: 100%; border-collapse: collapse; margin-top: .6rem; }
+  table.board td { padding: .45rem .5rem; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  table.board tr.me td { color: var(--gold); font-weight: bold; }
+  table.board td.pos { width: 2.5rem; }
+  table.board td.pts { text-align: right; font-weight: bold; font-variant-numeric: tabular-nums; }
+  table.board td.sub { text-align: right; color: var(--muted); font-size: .85rem; white-space: nowrap; }
+  .podium { display: flex; justify-content: center; align-items: flex-end; gap: .5rem; margin: 1rem 0; }
+  .podium div { flex: 1; max-width: 140px; text-align: center; background: var(--card2); border-radius: 12px 12px 0 0; padding: .6rem .3rem; overflow-wrap: anywhere; }
+  .podium .p1 { min-height: 150px; border-top: 4px solid var(--gold); }
+  .podium .p2 { min-height: 115px; border-top: 4px solid #c0c0c0; }
+  .podium .p3 { min-height: 90px; border-top: 4px solid #cd7f32; }
+  .podium span { display: block; font-size: 2rem; }
+  .countdown { display: flex; justify-content: center; gap: .6rem; margin: 1rem 0; flex-wrap: wrap; }
+  .countdown div { background: var(--card2); border-radius: 12px; padding: .7rem .9rem; min-width: 72px; text-align: center; }
+  .countdown b { display: block; font-size: 1.7rem; color: var(--violet); }
+  .countdown small { color: var(--muted); text-transform: uppercase; font-size: .7rem; }
+  pre { background: var(--card2); border-radius: 10px; padding: .8rem; overflow-x: auto; font-size: .85rem; margin-top: .6rem; }
+  .winner { border-color: var(--gold); box-shadow: 0 0 40px rgba(245, 197, 66, .35); }
+  .winner-text {
+    font-size: clamp(2.6rem, 13vw, 5.5rem); font-weight: 900; line-height: 1.05;
+    text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere;
+    color: var(--gold); text-shadow: 0 0 14px var(--gold), 0 0 40px var(--pink);
+    animation: winnerPop 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes winnerPop { from { transform: scale(.94) rotate(-2deg); } to { transform: scale(1.04) rotate(2deg); } }
+  .meme { display: block; width: 100%; height: auto; margin-top: .6rem; border-radius: 12px; }
+  @media (max-width: 420px) {
+    .options { grid-template-columns: 1fr; }
+    .card { padding: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html#quiz">← Torna al sito</a>
+  <h1><span class="grad">Quiz di Capodanno 🧠</span></h1>
+</header>
+<main id="app"><div class="card center muted">Caricamento…</div></main>
+
+<script type="module">
+  // ====== CONFIGURAZIONE: modifica solo qui ======
+  const CONFIG = {
+    // Il quiz si sblocca da questo momento (deve coincidere con CONFIG.quizApertura in index.html)
+    apertura: "2026-12-31T20:00:00+01:00",
+    // Nome della "stanza": cambialo per avere una partita separata (es. per fare prove)
+    stanza: "capodanno27",
+    // Numero minimo di giocatori collegati per poter partire
+    minGiocatori: 2,
+    // Punteggio stile Kahoot: risposta corretta = da 1000 (immediata) a 500 punti (dopo questi secondi o più)
+    secondiRiferimento: 20,
+    // Per quanti secondi mostrare la soluzione prima di passare alla domanda successiva
+    secondiRisultato: 6,
+    // Schermata finale: scritta e immagine per il vincitore; meme (video MP4 o GIF) e audio, entrambi in loop, per tutti gli altri.
+    // Meglio l'MP4: pesa 0,3 MB contro i 6,3 MB della GIF, e in baita la rete è quella che è
+    fraseVincitore: "You've been a good boy/girl",
+    immagineVincitore: "img/quiz/good-boy.jpeg",
+    memePerdenti: "img/quiz/josh-hutcherson-whistle.mp4",
+    audioPerdenti: "audio/whistle.m4a",
+    // Firebase Realtime Database (gratuito):
+    //  1. https://console.firebase.google.com → Aggiungi progetto
+    //  2. Build → Realtime Database → Crea database (es. europe-west1)
+    //  3. Scheda "Regole": incolla  { "rules": { "quiz": { ".read": true, ".write": true } } }  e pubblica
+    //  4. Impostazioni progetto → Le tue app → Web (</>) → copia qui sotto i valori di firebaseConfig
+    firebase: {
+      apiKey: "AIzaSyCoPlmHTlGUB7y_DJXHCB6I2iX25lIk7tU",
+      authDomain: "capo27.firebaseapp.com",
+      databaseURL: "https://capo27-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "capo27",
+      storageBucket: "capo27.firebasestorage.app",
+      messagingSenderId: "637593457974",
+      appId: "1:637593457974:web:1c25efc716a9db9fbbcf97",
+    },
+    // "corretta" è l'indice della risposta giusta, partendo da 0
+    domande: [
+      { domanda: "Quanto è alto Fabio?", risposte: ["11 rotoli di carta igienica", "8 scarponi da trekking", "45 mele", "12 forme di formaggio"], corretta: 0 },
+      { domanda: "In che stato vive Mars?", risposte: ["Wakistan", "Wakanda", "Wokistan", "Workistan"], corretta: 2 },
+      { domanda: "Quanti chicchi d'uva mangeremo a mezzanotte per essere fortunati?", risposte: ["7", "10", "13", "12"], corretta: 3 },
+      { domanda: "Che tatuaggio ha Luca sulla schiena?", risposte: ["🐎🪽", "🐉", "🦄", "🦁🪽"], corretta: 0 },
+      { domanda: "Quale paese festeggia per primo il Capodanno?", risposte: ["Giappone", "Kiribati", "Nuova Zelanda", "Australia"], corretta: 1 },
+    ],
+  };
+  // ===============================================
+
+  const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const LETTERS = ["A", "B", "C", "D", "E", "F"];
+  const QUESTIONS = CONFIG.domande;
+  const ROOM = (new URLSearchParams(location.search).get("stanza") || CONFIG.stanza).replace(/[.#$\[\]\/]/g, "_");
+  const BASE = `quiz/${ROOM}`;
+  const PID = (() => {
+    const key = "quiz27-pid";
+    let id = localStorage.getItem(key);
+    if (!id) {
+      id = "p" + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, "");
+      localStorage.setItem(key, id);
+    }
+    return id;
+  })();
+
+  const $app = document.getElementById("app");
+  let fb, db;
+  let room = null;
+  let connected = false;
+  let serverOffset = 0;
+  let connRef = null;
+  let busy = false;
+  let mounted = {};
+
+  // L'audio dei perdenti va "sbloccato" con un tocco dell'utente, altrimenti i browser (soprattutto iPhone) non lo fanno partire da solo
+  const loserAudio = new Audio(CONFIG.audioPerdenti);
+  loserAudio.loop = true;
+  loserAudio.preload = "auto";
+  let audioUnlocked = false;
+  document.addEventListener("pointerdown", () => {
+    if (audioUnlocked || mounted.key === "finished") return;
+    audioUnlocked = true;
+    loserAudio.muted = true;
+    loserAudio.play().then(() => { loserAudio.pause(); loserAudio.currentTime = 0; }).catch(() => { audioUnlocked = false; }).finally(() => { loserAudio.muted = false; });
+  }, true);
+
+  // ---------- helper DOM ----------
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v === false || v == null) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) el.append(c);
+    return el;
+  }
+  function mount(key, build) {
+    if (mounted.key !== key) {
+      if (mounted.destroy) mounted.destroy();
+      mounted = { key, ...build() };
+      $app.replaceChildren(...[].concat(mounted.el));
+    }
+    if (mounted.update) mounted.update();
+  }
+  const secs = (ms) => (ms / 1000).toFixed(1).replace(".", ",") + " s";
+
+  // ---------- stato di gioco ----------
+  const serverNow = () => Date.now() + serverOffset;
+  const state = () => (room && room.state) || { phase: "lobby" };
+  const isOnline = (p) => !!(p && p.conns && Object.keys(p.conns).length);
+  const players = () => Object.entries((room && room.players) || {})
+    .filter(([, p]) => p && p.nick)
+    .sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+  const activePlayers = () => players().filter(([, p]) => isOnline(p));
+  const me = () => { const p = room && room.players && room.players[PID]; return p && p.nick ? p : null; };
+  const answersOf = (q) => ((room && room.answers) || {})[q] || {};
+  const startOf = (q) => { const s = state().starts; return s ? s[q] : undefined; };
+  const elapsed = (q, a) => Math.max(0, a.at - startOf(q));
+
+  function points(q, a) {
+    if (!a || a.choice !== QUESTIONS[q].corretta || typeof a.at !== "number" || typeof startOf(q) !== "number") return 0;
+    const T = CONFIG.secondiRiferimento * 1000;
+    return Math.round(1000 * (1 - Math.min(elapsed(q, a), T) / T / 2));
+  }
+
+  function leaderboard() {
+    const st = state();
+    const upto = st.phase === "finished" ? QUESTIONS.length : st.phase === "reveal" ? st.q + 1 : st.phase === "question" ? st.q : 0;
+    const rows = players().map(([id, p]) => {
+      let pts = 0, ok = 0, time = 0;
+      for (let q = 0; q < upto; q++) {
+        const a = answersOf(q)[id];
+        const got = points(q, a);
+        if (got) { pts += got; ok++; time += elapsed(q, a); }
+      }
+      return { id, nick: p.nick, pts, ok, time };
+    });
+    return rows.sort((a, b) => b.pts - a.pts || a.time - b.time || a.nick.localeCompare(b.nick));
+  }
+
+  // ---------- scritture su Firebase ----------
+  const r = (path) => fb.ref(db, path ? `${BASE}/${path}` : BASE);
+
+  async function transact(fn) {
+    if (busy) return;
+    busy = true;
+    try { await fb.runTransaction(r("state"), fn); }
+    catch (e) { console.warn("Transazione fallita:", e); }
+    finally { busy = false; }
+  }
+
+  function syncPresence() {
+    if (me() && connected && !connRef) {
+      connRef = fb.push(r(`players/${PID}/conns`));
+      fb.onDisconnect(connRef).remove();
+      fb.set(connRef, true);
+    } else if (!me() && connRef) {
+      fb.onDisconnect(connRef).cancel();
+      connRef = null;
+    }
+  }
+
+  function maybeAdvance() {
+    const st = state();
+    const act = activePlayers();
+    if (!act.length) return;
+    if (st.phase === "lobby") {
+      if (act.length >= CONFIG.minGiocatori && act.every(([, p]) => p.ready)) {
+        transact((cur) => (!cur || cur.phase === "lobby")
+          ? { phase: "question", q: 0, starts: { 0: fb.serverTimestamp() } }
+          : undefined);
+      }
+    } else if (st.phase === "question") {
+      const ans = answersOf(st.q);
+      if (act.every(([id]) => ans[id])) {
+        transact((cur) => (cur && cur.phase === "question" && cur.q === st.q)
+          ? { ...cur, phase: "reveal", revealAt: fb.serverTimestamp() }
+          : undefined);
+      }
+    } else if (st.phase === "reveal" && typeof st.revealAt === "number"
+      && serverNow() >= st.revealAt + CONFIG.secondiRisultato * 1000) {
+      transact((cur) => {
+        if (!cur || cur.phase !== "reveal" || cur.q !== st.q) return undefined;
+        const next = cur.q + 1;
+        if (next >= QUESTIONS.length) return { ...cur, phase: "finished", revealAt: null };
+        return { phase: "question", q: next, starts: { ...cur.starts, [next]: fb.serverTimestamp() } };
+      });
+    }
+  }
+
+  async function join(nick, errEl) {
+    nick = nick.trim().replace(/\s+/g, " ");
+    if (!nick) { errEl.textContent = "Scrivi un nickname"; return; }
+    if (nick.length > 20) { errEl.textContent = "Massimo 20 caratteri"; return; }
+    if (players().some(([id, p]) => id !== PID && p.nick.toLowerCase() === nick.toLowerCase())) {
+      errEl.textContent = "Nickname già preso, scegline un altro"; return;
+    }
+    if (state().phase !== "lobby") { errEl.textContent = "La partita è già iniziata"; return; }
+    errEl.textContent = "";
+    await fb.update(r(`players/${PID}`), { nick, ready: false, joinedAt: fb.serverTimestamp() });
+  }
+
+  function leave() {
+    if (connRef) fb.onDisconnect(connRef).cancel();
+    connRef = null;
+    fb.remove(r(`players/${PID}`));
+  }
+
+  function submitAnswer(q, choice) {
+    const st = state();
+    if (answersOf(q)[PID] || st.phase !== "question" || st.q !== q) return;
+    fb.set(r(`answers/${q}/${PID}`), { choice, at: fb.serverTimestamp() });
+  }
+
+  function resetGame() {
+    if (!confirm("Iniziare una nuova partita? Punteggi e risposte verranno azzerati.")) return;
+    const upd = { state: { phase: "lobby" }, answers: null };
+    for (const [id, p] of Object.entries((room && room.players) || {})) {
+      if (p && p.nick && isOnline(p)) upd[`players/${id}/ready`] = false;
+      else upd[`players/${id}`] = null;
+    }
+    fb.update(r(), upd);
+  }
+
+  // ---------- schermate ----------
+  function boardTable(rows) {
+    return h("table", { class: "board" }, h("tbody", null, rows.map((row, pos) =>
+      h("tr", { class: row.id === PID ? "me" : null },
+        h("td", { class: "pos", text: ["🥇", "🥈", "🥉"][pos] || `${pos + 1}.` }),
+        h("td", { text: row.nick }),
+        h("td", { class: "sub", text: `${row.ok}✓ · ${secs(row.time)}` }),
+        h("td", { class: "pts", text: row.pts })))));
+  }
+
+  function playersList(withReady) {
+    return h("ul", { class: "players" }, players().map(([id, p]) => {
+      const status = !isOnline(p) ? "offline" : withReady ? (p.ready ? "✅ pronto" : "⏳ in attesa") : "";
+      return h("li", { class: [id === PID && "me", !isOnline(p) && "off"].filter(Boolean).join(" ") },
+        h("span", { text: p.nick + (id === PID ? " (tu)" : "") }), h("span", { class: "muted", text: status }));
+    }));
+  }
+
+  function viewLocked() {
+    const open = new Date(CONFIG.apertura);
+    const cells = ["giorni", "ore", "minuti", "secondi"].map((l) => h("div", null, h("b", { text: "0" }), h("small", { text: l })));
+    $app.replaceChildren(h("div", { class: "card center" },
+      h("h2", { text: "🔒 Il quiz non è ancora aperto" }),
+      h("p", { class: "muted", text: `Si sblocca ${open.toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}` }),
+      h("div", { class: "countdown" }, cells)));
+    const tick = () => {
+      const diff = open - Date.now();
+      if (diff <= 0) { start(); return; }
+      [Math.floor(diff / 86400000), Math.floor(diff / 3600000) % 24, Math.floor(diff / 60000) % 60, Math.floor(diff / 1000) % 60]
+        .forEach((v, i) => { cells[i].firstChild.textContent = i ? String(v).padStart(2, "0") : v; });
+      setTimeout(tick, 1000);
+    };
+    tick();
+  }
+
+  function viewNoConfig() {
+    mount("noconfig", () => ({
+      el: h("div", { class: "card" },
+        h("h2", { text: "⚙️ Quiz da configurare" }),
+        h("p", { text: "Per giocare in tempo reale serve un database Firebase. Compila CONFIG.firebase in quiz.html seguendo le istruzioni nel commento; le regole del database da usare sono:" }),
+        h("pre", { text: '{ "rules": { "quiz": { ".read": true, ".write": true } } }' })),
+    }));
+  }
+
+  function viewJoin() {
+    mount("join", () => {
+      const input = h("input", { type: "text", maxlength: 20, placeholder: "Il tuo nickname", autocomplete: "off", enterkeyhint: "go" });
+      const err = h("div", { class: "error" });
+      const list = h("div");
+      const el = h("div", null,
+        h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); join(input.value, err); } },
+          h("h2", { text: "Registrati" }),
+          h("p", { class: "muted", text: "Scegli un nickname per partecipare. Vince chi risponde giusto e più in fretta!" }),
+          h("div", { style: "margin-top:.8rem" }, input), err,
+          h("button", { class: "btn wide", type: "submit", text: "Entra in partita" })),
+        h("div", { class: "card" }, h("h2", { text: "Giocatori in sala" }), list));
+      setTimeout(() => input.focus(), 50);
+      return {
+        el,
+        update() {
+          list.replaceChildren(players().length ? playersList(true) : h("p", { class: "muted", text: "Ancora nessuno… sii il primo!" }));
+        },
+      };
+    });
+  }
+
+  function viewLobby() {
+    mount("lobby", () => {
+      const list = h("div");
+      const info = h("p", { class: "muted" });
+      const readyBtn = h("button", { class: "btn wide", onclick: () => fb.update(r(`players/${PID}`), { ready: !me().ready }) });
+      const el = h("div", null,
+        h("div", { class: "card" },
+          h("h2", { text: "🎮 Sala d'attesa" }),
+          h("p", null, `Ciao `, h("b", { text: me().nick }), `! Il quiz ha ${QUESTIONS.length} domande: si parte quando tutti i giocatori collegati danno il via.`),
+          readyBtn, info),
+        h("div", { class: "card" }, h("h2", { text: "Giocatori" }), list,
+          h("button", { class: "btn ghost", text: "Esci dalla partita", onclick: leave })));
+      return {
+        el,
+        update() {
+          const act = activePlayers();
+          const ready = act.filter(([, p]) => p.ready).length;
+          readyBtn.textContent = me().ready ? "STOP dimentica" : "Ready, set, go!";
+          readyBtn.className = "btn wide" + (me().ready ? " ghost" : "");
+          info.textContent = act.length < CONFIG.minGiocatori
+            ? `Servono almeno ${CONFIG.minGiocatori} giocatori collegati (ora ${act.length}).`
+            : `Pronti: ${ready} su ${act.length}`;
+          list.replaceChildren(playersList(true));
+        },
+      };
+    });
+  }
+
+  function viewQuestion(st) {
+    const q = st.q;
+    const Q = QUESTIONS[q];
+    mount(`question-${q}`, () => {
+      const timer = h("span", { class: "timer" });
+      const opts = Q.risposte.map((txt, i) => h("button", {
+        class: "opt", "data-l": LETTERS[i], text: txt,
+        onclick: () => submitAnswer(q, i),
+      }));
+      const status = h("p", { class: "muted", style: "margin-top:1rem" });
+      const chips = h("div", { class: "chips" });
+      return {
+        el: h("div", { class: "card" },
+          h("div", { class: "qhead" }, h("span", { text: `Domanda ${q + 1} di ${QUESTIONS.length}` }), timer),
+          h("div", { class: "question", text: Q.domanda }),
+          h("div", { class: "options" }, opts),
+          status, chips),
+        update() {
+          const mine = answersOf(q)[PID];
+          opts.forEach((b, i) => {
+            b.disabled = !!mine;
+            b.classList.toggle("sel", !!mine && mine.choice === i);
+            b.classList.toggle("dim", !!mine && mine.choice !== i);
+          });
+          const act = activePlayers();
+          const ans = answersOf(q);
+          const done = act.filter(([id]) => ans[id]).length;
+          status.textContent = mine
+            ? `In attesa degli altri… hanno risposto ${done} su ${act.length}`
+            : `Hanno risposto ${done} su ${act.length}`;
+          chips.replaceChildren(...act.map(([id, p]) => h("span", { class: "chip" + (ans[id] ? " done" : ""), text: (ans[id] ? "✓ " : "… ") + p.nick })));
+        },
+        tick() {
+          const t0 = startOf(q);
+          const mine = answersOf(q)[PID];
+          if (typeof t0 !== "number") { timer.textContent = ""; return; }
+          const t = mine && typeof mine.at === "number" ? mine.at - t0 : serverNow() - t0;
+          timer.textContent = "⏱ " + secs(Math.max(0, t));
+        },
+      };
+    });
+  }
+
+  function viewReveal(st) {
+    const q = st.q;
+    const Q = QUESTIONS[q];
+    const last = q + 1 >= QUESTIONS.length;
+    mount(`reveal-${q}`, () => {
+      const ans = answersOf(q);
+      const mine = ans[PID];
+      let result;
+      if (!me()) result = null;
+      else if (!mine) result = h("div", { class: "result bad", text: "⏭ Nessuna risposta" });
+      else if (mine.choice === Q.corretta) result = h("div", { class: "result good", text: "✅ Giusto!" });
+      else result = h("div", { class: "result bad", text: "❌ Sbagliato!" });
+      const next = h("p", { class: "muted center", style: "margin-top:1rem" });
+      return {
+        el: h("div", { class: "card" },
+          h("div", { class: "qhead" }, h("span", { text: `Domanda ${q + 1} di ${QUESTIONS.length}` }), h("span", { text: "Soluzione" })),
+          h("div", { class: "question", text: Q.domanda }),
+          h("div", { class: "options" }, Q.risposte.map((txt, i) => h("button", {
+            class: "opt " + (i === Q.corretta ? "right" : "dim") + (mine && mine.choice === i ? " sel" : ""),
+            "data-l": LETTERS[i], disabled: true, text: txt,
+          }))),
+          result, next),
+        tick() {
+          const left = Math.max(0, Math.ceil((st.revealAt + CONFIG.secondiRisultato * 1000 - serverNow()) / 1000));
+          next.textContent = (last ? "Classifica finale" : "Prossima domanda") + (left ? ` tra ${left}…` : " in arrivo…");
+        },
+      };
+    });
+  }
+
+  const isVideo = (url) => /\.(mp4|webm|mov)(\?|#|$)/i.test(url || "");
+  function loserMeme() {
+    if (!isVideo(CONFIG.memePerdenti)) return h("img", { class: "meme", src: CONFIG.memePerdenti, alt: "Meme per i perdenti" });
+    const v = h("video", { class: "meme", src: CONFIG.memePerdenti, loop: true, autoplay: true, playsinline: true, "aria-label": "Meme per i perdenti" });
+    v.muted = true; // va impostato come proprietà: l'attributo "muted" aggiunto via JS non basta per l'autoplay
+    v.play().catch(() => {});
+    return v;
+  }
+  // i meme finali si scaricano mentre si gioca, così alla fine compaiono subito anche con la rete lenta della baita
+  let memesPreloaded = false;
+  function preloadMemes() {
+    if (memesPreloaded) return;
+    memesPreloaded = true;
+    [CONFIG.immagineVincitore, CONFIG.memePerdenti].filter(Boolean).forEach((url) => fetch(url).catch(() => {}));
+  }
+
+  function viewFinished() {
+    mount("finished", () => {
+      const rows = leaderboard();
+      const pod = [rows[1], rows[0], rows[2]];
+      const iWon = !!me() && rows[0] && rows[0].id === PID;
+      let personal = null;
+      let destroy = null;
+      if (iWon) {
+        personal = h("div", { class: "card center winner" },
+          h("div", { class: "winner-text", text: CONFIG.fraseVincitore }),
+          CONFIG.immagineVincitore ? h("img", { class: "meme", src: CONFIG.immagineVincitore, alt: "Good boy" }) : null);
+      } else if (me()) {
+        const soundBtn = h("button", { class: "btn", text: "🔊 Attiva l'audio", hidden: true, onclick: () => loserAudio.play().then(() => { soundBtn.hidden = true; }) });
+        loserAudio.currentTime = 0;
+        loserAudio.play().catch((e) => { console.warn("Audio bloccato dal browser:", e.name, e.message); soundBtn.hidden = false; });
+        destroy = () => loserAudio.pause();
+        personal = h("div", { class: "card center" },
+          h("h2", { text: "Non hai vinto…" }),
+          loserMeme(),
+          soundBtn);
+      }
+      return {
+        destroy,
+        el: h("div", null,
+          personal,
+          h("div", { class: "card center" },
+            h("h2", { text: "🎉 Fine del quiz!" }),
+            rows[0] ? h("p", null, "Vince ", h("b", { style: "color:var(--gold)", text: rows[0].nick }), ` con ${rows[0].pts} punti!`) : null,
+            h("div", { class: "podium" }, pod.map((row, i) => row
+              ? h("div", { class: ["p2", "p1", "p3"][i] }, h("span", { text: ["🥈", "🥇", "🥉"][i] }), h("b", { text: row.nick }), h("div", { class: "muted", text: `${row.pts} pt` }))
+              : null))),
+          h("div", { class: "card" }, h("h2", { text: "Classifica completa" }), boardTable(rows),
+            h("button", { class: "btn ghost", text: "🔁 Nuova partita", onclick: resetGame }))),
+      };
+    });
+  }
+
+  function viewSpectator(st) {
+    mount(`spectator-${st.phase}-${st.q}`, () => ({
+      el: h("div", { class: "card" },
+        h("h2", { text: "⏳ Partita in corso" }),
+        h("p", { class: "muted", text: `Siamo alla domanda ${st.q + 1} di ${QUESTIONS.length}. La classifica sarà svelata alla fine: potrai registrarti alla prossima partita!` })),
+    }));
+  }
+
+  function render() {
+    if (!room) return;
+    const st = state();
+    if (st.phase === "finished") return viewFinished();
+    if (!me()) return st.phase === "lobby" ? viewJoin() : viewSpectator(st);
+    if (st.phase === "lobby") return viewLobby();
+    preloadMemes();
+    if (st.phase === "question") return viewQuestion(st);
+    if (st.phase === "reveal") return viewReveal(st);
+  }
+
+  async function start() {
+    if (!CONFIG.firebase.databaseURL) return viewNoConfig();
+    try {
+      const [{ initializeApp }, database] = await Promise.all([
+        import(FB_SDK + "firebase-app.js"),
+        import(FB_SDK + "firebase-database.js"),
+      ]);
+      fb = database;
+      db = fb.getDatabase(initializeApp(CONFIG.firebase));
+    } catch (e) {
+      console.error(e);
+      $app.replaceChildren(h("div", { class: "card center", text: "⚠️ Impossibile caricare il quiz. Controlla la connessione e ricarica la pagina." }));
+      return;
+    }
+    fb.onValue(fb.ref(db, ".info/serverTimeOffset"), (s) => { serverOffset = s.val() || 0; });
+    fb.onValue(fb.ref(db, ".info/connected"), (s) => {
+      connected = s.val() === true;
+      if (!connected) connRef = null;
+      syncPresence();
+    });
+    fb.onValue(r(), (s) => {
+      room = s.val() || {};
+      syncPresence();
+      render();
+      maybeAdvance();
+    }, (e) => {
+      console.error(e);
+      $app.replaceChildren(h("div", { class: "card center", text: "⚠️ Accesso al database negato: controlla le regole di Firebase." }));
+    });
+    setInterval(() => {
+      if (mounted.tick) mounted.tick();
+      if (room) maybeAdvance();
+    }, 250);
+  }
+
+  if (Date.now() < new Date(CONFIG.apertura).getTime()) viewLocked();
+  else start();
+</script>
+</body>
+</html>
